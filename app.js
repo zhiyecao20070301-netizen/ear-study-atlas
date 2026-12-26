@@ -31,7 +31,7 @@
     { zh: '耳甲', en: 'Concha', z: 2, y: 0, off: [-62, 8] },
     { zh: '外耳道口', en: 'Meatus', z: 5, y: -4, off: [58, 14] },
     { zh: '对耳屏', en: 'Antitragus', z: 3, y: -12, off: [52, 18] },
-    { zh: '耳垂', en: 'Lobule', z: 2, y: -21, off: [-48, 28] }
+    { zh: '耳垂', en: 'Lobule', z: 4, y: -28.5, off: [-52, 24] }
   ];
 
   var state = {
