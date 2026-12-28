@@ -3,27 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>人耳模型预览 · 左耳耳廓</title>
-<meta name="description" content="可旋转、缩放查看的左耳耳廓三维模型，提供青瓷、石膏与纸本三种观察风格，适合解剖学习与绘画参考。">
-<meta name="theme-color" content="#0d0f11">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0f11'/%3E%3Cpath d='M20 6c6 2 8 8 6 14-1 4-4 7-8 7-2 0-3-1-3-3 0-1 1-2 2-2 2 0 3-2 3-4 0-4-4-6-7-5-2 1-3 3-3 6 0 1-1 2-2 2s-2-1-2-2c0-5 2-9 6-11 2-1 5-2 8-2z' fill='none' stroke='%23e3d5b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>人耳耳廓解剖模型 · 左耳素模结构学习</title>
+<meta name="description" content="单一哑光素模呈现左耳耳廓真实解剖结构，支持结构高亮、准确遮挡的结构标注与标准学习视角，适合解剖学习与绘画参考。">
+<meta name="theme-color" content="#101215">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101215'/%3E%3Cpath d='M20 6c6 2 8 8 6 14-1 4-4 7-8 7-2 0-3-1-3-3 0-1 1-2 2-2 2 0 3-2 3-4 0-4-4-6-7-5-2 1-3 3-3 6 0 1-1 2-2 2s-2-1-2-2c0-5 2-9 6-11 2-1 5-2 8-2z' fill='none' stroke='%23d8d2c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-theme="dark">
+<body>
 <main class="stage" id="stage">
   <canvas id="viewer" tabindex="0" aria-label="左耳耳廓三维模型，可拖动旋转，滚轮缩放"></canvas>
   <svg id="leaders" aria-hidden="true"></svg>
   <div id="labels" aria-hidden="true"></div>
 
   <header class="bar" id="bar">
-    <h1>人耳模型预览</h1>
-    <p id="meta">左耳耳廓模型 · 载入中…</p>
+    <h1>人耳耳廓解剖模型 <span>左耳 · 单一素模</span></h1>
+    <p id="meta">载入中…</p>
   </header>
 
-  <button type="button" id="labelToggle" class="label-toggle" aria-pressed="false" disabled title="显示或隐藏耳廓表面解剖标注">结构标注</button>
+  <div class="top-actions">
+    <button type="button" id="guideToggle" class="pill-toggle" aria-pressed="false" title="打开或收起 12 项耳廓结构导览">结构导览</button>
+    <button type="button" id="labelToggle" class="pill-toggle" aria-pressed="true" disabled title="显示或隐藏耳廓结构标注">结构标注</button>
+  </div>
 
-  <div class="hint" id="hint">拖动旋转 · 滚轮缩放</div>
-  <div class="credit" id="credit">基础网格 CC0 · Blender Studio Human Base Meshes</div>
+  <aside class="guide-panel" id="guidePanel" aria-label="耳廓结构导览" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>结构导览</h2>
+        <p>点击结构名，在同一素模上高亮</p>
+      </div>
+      <button type="button" id="guideClose" class="icon-btn" aria-label="关闭结构导览">×</button>
+    </div>
+    <div class="guide-list" id="guideList" role="group" aria-label="选择要高亮的结构"></div>
+    <div class="panel-foot">
+      <button type="button" id="clearHL" class="text-btn" disabled>清除当前高亮</button>
+    </div>
+  </aside>
+
+  <section class="info-card" id="infoCard" aria-live="polite" hidden>
+    <div class="info-kicker">当前高亮结构</div>
+    <h3 id="infoTitle"></h3>
+    <div class="info-en" id="infoEn"></div>
+    <p id="infoDesc"></p>
+    <div class="info-actions">
+      <button type="button" id="focusBtn">定位到此结构</button>
+      <button type="button" id="dismissInfo">取消高亮</button>
+    </div>
+  </section>
+
+  <div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点击标签或导览高亮结构</div>
+  <div class="credit" id="credit">基础曲面 CC0 · Blender Studio Human Base Meshes v1.4.1</div>
 
   <div class="status" id="status" data-state="loading" role="status">
     <p id="status-text">正在加载人耳模型…</p>
@@ -32,13 +60,14 @@
   </div>
 
   <div class="dock" id="dock">
-    <div class="tabs" role="group" aria-label="选择显示风格">
-      <button type="button" data-theme="celadon" aria-pressed="true">青瓷</button>
-      <button type="button" data-theme="plaster" aria-pressed="false">石膏</button>
-      <button type="button" data-theme="paper" aria-pressed="false">纸本</button>
+    <div class="views" role="group" aria-label="标准学习视角">
+      <button type="button" data-view="lateral" aria-pressed="true">外侧正视</button>
+      <button type="button" data-view="frontOblique" aria-pressed="false">前斜视</button>
+      <button type="button" data-view="posterior" aria-pressed="false">耳背</button>
+      <button type="button" data-view="meatus" aria-pressed="false">耳道特写</button>
     </div>
     <div class="tools">
-      <button type="button" id="rotate" aria-pressed="true">自动旋转</button>
+      <button type="button" id="rotate" aria-pressed="false">自动旋转</button>
       <button type="button" id="reset">复位视角</button>
       <a id="download" href="ear_anatomy.glb" download="ear_anatomy.glb">下载模型</a>
     </div>
@@ -48,65 +77,56 @@
 <script id="main-vs" type="x-shader/x-vertex">
 attribute vec3 aPosition;
 attribute vec3 aNormal;
+attribute float aAO;
+attribute float aHL;
 uniform mat4 uProj;
 uniform mat4 uView;
 varying vec3 vNormal;
 varying vec3 vWorld;
+varying float vAO;
+varying float vHL;
 void main() {
-  vec4 world = vec4(aPosition, 1.0);
-  vWorld = world.xyz;
+  vWorld = aPosition;
   vNormal = normalize(aNormal);
-  gl_Position = uProj * uView * world;
+  vAO = aAO;
+  vHL = aHL;
+  gl_Position = uProj * uView * vec4(aPosition, 1.0);
 }
 </script>
 <script id="main-fs" type="x-shader/x-fragment">
 precision highp float;
 varying vec3 vNormal;
 varying vec3 vWorld;
+varying float vAO;
+varying float vHL;
 uniform vec3 uBase;
-uniform float uRough;
-uniform float uPaper;
+uniform vec3 uHLColor;
+uniform float uHLZone;
 uniform vec3 uKeyDir;
 uniform vec3 uFillDir;
 uniform vec3 uRimDir;
 uniform vec3 uCamPos;
-uniform vec3 uPaperLight;
-uniform vec3 uPaperMid;
-uniform vec3 uPaperShadow;
-uniform vec3 uPaperInk;
 void main() {
   vec3 N = normalize(vNormal);
   if (!gl_FrontFacing) N = -N;
   vec3 V = normalize(uCamPos - vWorld);
+  float hl = (uHLZone > 0.5) ? clamp(vHL, 0.0, 1.0) : 0.0;
+  vec3 base = mix(uBase, uHLColor, hl * 0.78);
+  float ao = mix(1.0, clamp(vAO, 0.0, 1.0), 0.82);
   vec3 L1 = normalize(uKeyDir);
   vec3 L2 = normalize(uFillDir);
   vec3 L3 = normalize(uRimDir);
-  vec3 col;
-  if (uPaper > 0.5) {
-    float ndl = dot(N, L1);
-    float lit = smoothstep(-0.18, 0.22, ndl);
-    float hi = smoothstep(0.38, 0.72, ndl);
-    col = mix(uPaperShadow, uPaperMid, lit);
-    col = mix(col, uPaperLight, hi);
-    float ndv = abs(dot(N, V));
-    float edge = 1.0 - smoothstep(0.08, 0.32, ndv);
-    col = mix(col, uPaperInk, edge * 0.55);
-    col += vec3(0.03, 0.035, 0.032) * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-  } else {
-    float wrap = clamp((dot(N, L1) + 0.35) / 1.35, 0.0, 1.0);
-    float fill = max(dot(N, L2), 0.0);
-    float rimD = max(dot(N, L3), 0.0);
-    float sky = 0.5 + 0.5 * N.y;
-    vec3 ambient = mix(vec3(0.045, 0.050, 0.065), vec3(0.14, 0.16, 0.20), sky);
-    vec3 diffuse = uBase * (ambient + vec3(1.0, 0.94, 0.86) * wrap * 0.82 + vec3(0.42, 0.60, 0.86) * fill * 0.38 + vec3(0.92, 0.74, 0.55) * rimD * 0.20);
-    float shin = mix(140.0, 12.0, uRough);
-    vec3 H = normalize(L1 + V);
-    float spec = pow(max(dot(N, H), 0.0), shin) * (1.0 - uRough * 0.75) * 0.55;
-    float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-    col = diffuse + vec3(1.0) * spec;
-    col += (uBase * 0.35 + vec3(0.25, 0.38, 0.55)) * fres * (0.18 + 0.32 * rimD);
-  }
-  col = col / (1.0 + col * 0.10);
+  float wrap = clamp((dot(N, L1) + 0.32) / 1.32, 0.0, 1.0);
+  float fill = max(dot(N, L2), 0.0);
+  float rim = max(dot(N, L3), 0.0);
+  float sky = 0.5 + 0.5 * N.y;
+  vec3 amb = mix(vec3(0.10, 0.11, 0.13), vec3(0.29, 0.30, 0.32), sky);
+  vec3 diff = base * (amb + vec3(1.0, 0.96, 0.90) * wrap * 0.86 + vec3(0.55, 0.65, 0.82) * fill * 0.27 + vec3(1.0, 0.88, 0.72) * rim * 0.20);
+  diff *= mix(0.22, 1.0, ao);
+  vec3 H = normalize(L1 + V);
+  float spec = pow(max(dot(N, H), 0.0), 28.0) * 0.05 * (1.0 - hl * 0.35);
+  vec3 col = diff + vec3(1.0, 0.97, 0.92) * spec;
+  col = col / (1.0 + col * 0.08);
   col = pow(max(col, vec3(0.0)), vec3(0.4545));
   gl_FragColor = vec4(col, 1.0);
 }
